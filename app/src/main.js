@@ -1,10 +1,12 @@
-﻿const { app, BrowserWindow, ipcMain, screen, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, session, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
 const power = require('./power');
 
 app.setName('Ember');
+// Developer-only: run a test copy with its own data folder, beside an installed Ember.
+if (!app.isPackaged && process.env.EMBER_USERDATA) app.setPath('userData', process.env.EMBER_USERDATA);
 if (!app.requestSingleInstanceLock()) app.quit();
 
 // ---------- settings (one small JSON file, nothing else) ----------
@@ -17,6 +19,7 @@ const DEFAULTS = {
   monitors: { mode: 'app', perDisplay: {}, spanAnimation: 'aurora', autoAmbient: false },
   dimEnabled: false,
   dimLevel: 40,
+  checkUpdates: true,
   state: { previousScheme: null, thriftScheme: null, previousBrightness: null },
 };
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
@@ -58,6 +61,7 @@ function createMain() {
     mainWin.webContents.once('did-finish-load', async () => {
       await new Promise((r) => setTimeout(r, 1500));
       if (process.env.EMBER_SHOT_JS) console.log('shot-js:', await mainWin.webContents.executeJavaScript(process.env.EMBER_SHOT_JS).catch((e) => 'ERR ' + e.message));
+      mainWin.setAlwaysOnTop(true); mainWin.focus(); mainWin.webContents.invalidate();
       await new Promise((r) => setTimeout(r, 1200));
       fs.writeFileSync(process.env.EMBER_SHOT, (await mainWin.webContents.capturePage()).toPNG());
       app.exit(0);
@@ -172,6 +176,10 @@ async function deleteAllData({ restorePower }) {
   await session.defaultSession.clearStorageData();
   await session.defaultSession.clearCache();
   try { fs.rmSync(settingsFile(), { force: true }); } catch { /* already gone */ }
+  // Downloaded-but-not-installed updates live in their own folder.
+  if (process.env.LOCALAPPDATA) {
+    try { fs.rmSync(path.join(process.env.LOCALAPPDATA, 'ember-thrift-updater'), { recursive: true, force: true }); } catch { /* not there */ }
+  }
   settings = structuredClone(DEFAULTS);
 
   // Chromium keeps some files open while Ember runs, so a tiny one-shot command
@@ -187,7 +195,39 @@ async function deleteAllData({ restorePower }) {
   return true;
 }
 
+// ---------- updates ----------
+// One check when Ember opens (and when you press "Check for updates"): it asks GitHub
+// whether a newer release exists. Nothing is downloaded unless you say yes, and
+// nothing about you is sent. When the window closes, nothing keeps checking.
+let updater = null;
+function getUpdater() {
+  if (updater) return updater;
+  updater = require('electron-updater').autoUpdater;
+  updater.autoDownload = false;
+  updater.autoInstallOnAppQuit = false;
+  updater.logger = null;
+  const send = (type, data = {}) => mainWin?.webContents.send('update:event', { type, ...data });
+  updater.on('update-available', (i) => send('available', { version: i.version }));
+  updater.on('update-not-available', () => send('none'));
+  updater.on('download-progress', (p) => send('progress', { percent: Math.round(p.percent) }));
+  updater.on('update-downloaded', (i) => send('ready', { version: i.version }));
+  updater.on('error', (e) => send('error', { message: String(e?.message || e).split('\n')[0] }));
+  return updater;
+}
+async function checkForUpdates() {
+  if (!app.isPackaged && !process.env.EMBER_FORCE_UPDATE_CHECK) {
+    mainWin?.webContents.send('update:event', { type: 'error', message: 'Update checks only run in the installed app.' });
+    return false;
+  }
+  const u = getUpdater();
+  if (!app.isPackaged) u.forceDevUpdateConfig = true;
+  try { await u.checkForUpdates(); return true; } catch { return false; } // errors arrive via the 'error' event
+}
+
 // ---------- IPC ----------
+ipcMain.handle('update:check', () => checkForUpdates());
+ipcMain.handle('update:download', () => getUpdater().downloadUpdate().then(() => true, () => false));
+ipcMain.handle('update:install', () => { getUpdater().quitAndInstall(false, true); return true; });
 ipcMain.handle('settings:get', () => settings);
 ipcMain.handle('settings:set', (_e, patch) => {
   const clean = { ...(patch || {}) };
@@ -213,6 +253,9 @@ app.on('second-instance', () => { if (mainWin) { if (mainWin.isMinimized()) main
 app.whenReady().then(() => {
   loadSettings();
   createMain();
+  if (settings.checkUpdates && (app.isPackaged || process.env.EMBER_FORCE_UPDATE_CHECK)) {
+    mainWin.webContents.once('did-finish-load', () => setTimeout(checkForUpdates, 2500));
+  }
   const notify = () => mainWin?.webContents.send('displays:changed', displayList());
   screen.on('display-added', notify);
   screen.on('display-removed', notify);

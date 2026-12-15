@@ -252,6 +252,64 @@ $('#confirmDelete').onclick = async () => {
   await window.ember.deleteData({ restorePower: $('#restorePower').checked });
 };
 
+// ---------- updates ----------
+let manualCheck = false;
+let updateStage = 'idle'; // idle | available | downloading | ready
+function showUpdate(title, sub, goLabel) {
+  $('#update').hidden = false;
+  $('#updateTitle').textContent = title;
+  $('#updateSub').textContent = sub;
+  $('#updateGo').hidden = !goLabel;
+  if (goLabel) $('#updateGo').textContent = goLabel;
+}
+window.ember.onUpdate((ev) => {
+  if (ev.type === 'available') {
+    updateStage = 'available';
+    $('#updateStatus').textContent = `Version ${ev.version} is available.`;
+    showUpdate(`Ember ${ev.version} is available`, 'Download it now? It only takes a moment.', 'Update');
+  } else if (ev.type === 'progress') {
+    $('#updateBar').hidden = false;
+    $('#updateFill').style.width = `${ev.percent}%`;
+    $('#updateSub').textContent = `Downloading… ${ev.percent}%`;
+  } else if (ev.type === 'ready') {
+    updateStage = 'ready';
+    $('#updateBar').hidden = true;
+    showUpdate(`Ember ${ev.version} is ready`, 'Restart to finish updating. Your settings stay as they are.', 'Restart now');
+    $('#updateLater').hidden = false;
+  } else if (ev.type === 'none') {
+    $('#updateStatus').textContent = "You're up to date.";
+    if (manualCheck) toast("You're on the latest version.");
+  } else if (ev.type === 'error') {
+    if (updateStage === 'downloading') {
+      updateStage = 'available';
+      $('#updateBar').hidden = true;
+      showUpdate('Update failed', 'Check your connection and try again.', 'Try again');
+      $('#updateLater').hidden = false;
+    }
+    $('#updateStatus').textContent = 'Could not check for updates.';
+    if (manualCheck) toast(ev.message || 'Could not check for updates.', true);
+  }
+  manualCheck = false;
+});
+$('#updateGo').onclick = () => {
+  if (updateStage === 'ready') return window.ember.installUpdate();
+  updateStage = 'downloading';
+  showUpdate($('#updateTitle').textContent, 'Starting download…', null);
+  $('#updateLater').hidden = true;
+  window.ember.downloadUpdate();
+};
+$('#updateLater').onclick = () => { $('#update').hidden = true; };
+$('#checkNow').onclick = () => {
+  manualCheck = true;
+  $('#updateStatus').textContent = 'Checking…';
+  window.ember.checkUpdates();
+};
+function bindUpdatePanel() {
+  const t = $('#autoUpdate');
+  t.checked = settings.checkUpdates;
+  t.onchange = () => save({ checkUpdates: t.checked });
+}
+
 // ---------- window ----------
 $('#winMin').onclick = () => window.ember.minimize();
 $('#winClose').onclick = () => window.ember.close();
@@ -267,6 +325,7 @@ window.addEventListener('focus', refreshPower); // catches plan changes made in 
   window.ember.onDisplaysChanged((d) => { displays = d; if (document.body.classList.contains('settings-open')) renderMonitors(); });
   bindLook();
   bindPowerPanel();
+  bindUpdatePanel();
   applyLook();
   bg.start();
   await refreshPower();

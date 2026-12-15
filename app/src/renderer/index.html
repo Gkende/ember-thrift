@@ -46,6 +46,19 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+  <div class="update" id="update" hidden role="dialog" aria-label="Update available">
+    <div class="update-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg></div>
+    <div class="update-text">
+      <b id="updateTitle">Update available</b>
+      <span id="updateSub">A new version of Ember is ready to download.</span>
+      <div class="update-bar" id="updateBar" hidden><i id="updateFill"></i></div>
+    </div>
+    <div class="update-actions">
+      <button class="btn" id="updateLater">Later</button>
+      <button class="btn btn-accent" id="updateGo">Update</button>
+    </div>
+  </div>
+
   <!-- Settings drawer -->
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" aria-hidden="true">
@@ -107,7 +120,8 @@
       <section data-panel="privacy" class="panel">
         <h3>Your data</h3>
         <ul class="facts">
-          <li>Ember has <b>no account, no analytics and no internet access</b>. Nothing ever leaves your PC.</li>
+          <li>Ember has <b>no account and no analytics</b>. Nothing about you ever leaves your PC.</li>
+          <li>The only time it goes online is to ask GitHub whether a newer version exists, if you leave update checks on.</li>
           <li>The only thing it saves is your settings, plus the power plan to go back to.</li>
           <li>Stored in <code id="dataPath">…</code></li>
         </ul>
@@ -118,6 +132,9 @@
           </div>
           <button class="btn btn-danger" id="deleteData">Delete my data</button>
         </div>
+        <h3>Updates</h3>
+        <label class="row toggle"><span>Check for updates when Ember opens<small>One quick check per launch. Nothing installs without your OK.</small></span><input type="checkbox" id="autoUpdate"><i></i></label>
+        <div class="row"><span id="updateStatus">You're on the version shown below.</span><button class="btn" id="checkNow" style="margin:0">Check now</button></div>
         <h3>About</h3>
         <p class="hint">Ember <span id="version"></span> · MIT licensed · <a href="https://github.com/Gkende/ember-thrift" target="_blank">Source code</a></p>
       </section>
