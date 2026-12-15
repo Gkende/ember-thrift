@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ember: one button for a power-thrifty PC</title>
+  <meta name="description" content="Ember is a tiny Windows app with one big button that switches your PC to power-saving mode, with calm animations across all your monitors. No tracking, nothing in the background.">
+  <meta property="og:title" content="Ember: one button for a power-thrifty PC">
+  <meta property="og:description" content="One big button. Calm animations across every monitor. Nothing running in the background.">
+  <meta property="og:image" content="img/app-on.png">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="sparks" aria-hidden="true"></canvas>
+
+  <nav class="nav">
+    <a href="#" class="logo"><img src="icon.png" alt=""> ember</a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#monitors">Monitors</a>
+      <a href="#privacy">Privacy</a>
+      <a href="https://github.com/Gkende/ember-thrift" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-text">
+      <span class="eyebrow">Free for Windows 10 &amp; 11</span>
+      <h1>Your PC, on a<br><em>power diet.</em></h1>
+      <p class="lead">Ember is one big button. Press it and Windows switches to its power-saving plan, while a calm scene glows behind it. Press it again and everything goes back the way it was.</p>
+      <div class="cta">
+        <a class="btn-primary" id="download" href="https://github.com/Gkende/ember-thrift/releases/latest/download/Ember-Setup.exe">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+          Download for Windows
+        </a>
+        <span class="meta" id="dlMeta">Free · ~110 MB · no account</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <button class="orb" id="orb" aria-label="Try the button" aria-pressed="false">
+        <span class="orb-halo"></span>
+        <span class="orb-ring"></span>
+        <span class="orb-face"><svg viewBox="0 0 64 64"><path d="M20.5 17.5a20 20 0 1 0 23 0"/><path d="M32 8v24"/></svg></span>
+      </button>
+      <div class="orb-label"><small>THRIFT MODE</small><b id="orbState">Off</b><span>Go on, press it.</span></div>
+    </div>
+  </header>
+
+  <section class="shot-wrap">
+    <figure class="shot">
+      <img src="img/app-on.png" alt="The Ember app with Thrift mode switched on" width="1040" height="700">
+    </figure>
+  </section>
+
+  <section id="features" class="features">
+    <h2>Small app. Big button.</h2>
+    <div class="grid">
+      <article>
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M7.5 6.5a7 7 0 1 0 9 0"/><path d="M12 3v8"/></svg></div>
+        <h3>One press to save power</h3>
+        <p>Switches Windows to its built-in Power saver plan. If your PC hides that plan, Ember restores it from Windows' own template.</p>
+      </article>
+      <article>
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 4v5h5"/></svg></div>
+        <h3>Back exactly as it was</h3>
+        <p>Ember remembers the plan you were using and puts it back when you switch off. It can dim a laptop screen too, then restore your brightness.</p>
+      </article>
+      <article>
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c2 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 3s1-3 1-6Z"/></svg></div>
+        <h3>Six calm scenes</h3>
+        <p>Embers, Aurora, Starfield, Pulse, Horizon, or Still. Pick a colour, speed and frame rate. Scenes slow down and dim while Thrift is on.</p>
+      </article>
+      <article>
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></div>
+        <h3>Nothing in the background</h3>
+        <p>No tray icon, no service, no updater. Close the window and Ember is gone. Hidden or minimised, the animation stops drawing.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="monitors" class="split">
+    <div>
+      <span class="eyebrow">Multi-monitor</span>
+      <h2>One scene across every screen.</h2>
+      <p>Ember reads your real monitor arrangement and lets you choose how the animation uses it:</p>
+      <ul class="ticks">
+        <li><b>App only</b>: just the Ember window. The lightest choice.</li>
+        <li><b>Each screen</b>: a different scene per monitor, or switch some off.</li>
+        <li><b>One scene</b>: a single picture stretched across all your monitors, lined up edge to edge as if it were one big display.</li>
+      </ul>
+      <p class="small">Click or press any key on a screen to close the ambient view.</p>
+    </div>
+    <figure class="shot small-shot">
+      <img src="img/app-monitors.png" alt="Ember's monitor settings showing three screens sharing one scene" width="1040" height="700" loading="lazy">
+    </figure>
+  </section>
+
+  <section id="privacy" class="privacy">
+    <div class="privacy-card">
+      <div class="shield"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div>
+        <h2>Your data stays yours.</h2>
+        <p>Ember has no account, no analytics and no internet connection. The only thing it saves on your PC is your settings and the power plan to go back to.</p>
+        <p>In <b>Settings → Privacy</b> there's a <b>Delete my data</b> button. It switches your power plan back, erases every file Ember stored, and closes the app. Uninstalling removes everything too.</p>
+        <p class="small">This website doesn't use cookies or trackers either.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq">
+    <h2>Questions</h2>
+    <details><summary>Windows says "Windows protected your PC". Is it safe?</summary>
+      <p>Ember is new and isn't code-signed yet, so SmartScreen doesn't recognise it. Click <b>More info → Run anyway</b>. The full source code is on GitHub if you'd like to check it or build it yourself.</p></details>
+    <details><summary>Does it need admin rights?</summary>
+      <p>No. Switching power plans is something any Windows user can do, and Ember installs just for your account.</p></details>
+    <details><summary>Don't the animations use power?</summary>
+      <p>A little. They're capped at 30 frames per second by default, drop to half that while Thrift is on, and stop entirely when the window is hidden. Choose <b>Still</b> for zero motion.</p></details>
+    <details><summary>Does it work on desktops or only laptops?</summary>
+      <p>Both. The power plan works everywhere; the optional screen dimming only works on built-in laptop displays.</p></details>
+    <details><summary>How do I uninstall it?</summary>
+      <p>Settings → Apps → Installed apps → Ember → Uninstall. Its data folder is removed with it.</p></details>
+  </section>
+
+  <section class="final">
+    <h2>Ready to go easy on your PC?</h2>
+    <a class="btn-primary" href="https://github.com/Gkende/ember-thrift/releases/latest/download/Ember-Setup.exe">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+      Download Ember
+    </a>
+  </section>
+
+  <footer class="foot">
+    <span>Ember · MIT licensed</span>
+    <a href="https://github.com/Gkende/ember-thrift" target="_blank" rel="noopener">Source</a>
+    <a href="https://github.com/Gkende/ember-thrift/releases" target="_blank" rel="noopener">All releases</a>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

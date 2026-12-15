@@ -1,0 +1,46 @@
+{
+  "name": "ember-thrift",
+  "productName": "Ember",
+  "version": "1.0.0",
+  "description": "One big button that puts your Windows PC into power-thrifty mode, with calm ambient animations.",
+  "main": "src/main.js",
+  "author": "Gkende",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "icon": "node scripts/make-icon.js",
+    "dist": "node scripts/make-icon.js && electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "app.ember.thrift",
+    "productName": "Ember",
+    "electronLanguages": ["en-US"],
+    "compression": "maximum",
+    "copyright": "MIT License",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "artifactName": "Ember-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": true,
+      "shortcutName": "Ember"
+    }
+  }
+}

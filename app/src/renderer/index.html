@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+  <title>Ember</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-accent="ember">
+  <canvas id="bg"></canvas>
+  <div class="vignette"></div>
+
+  <header class="titlebar">
+    <div class="brand"><span class="brand-dot"></span>ember</div>
+    <div class="title-actions">
+      <button class="icon-btn" id="openSettings" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+      </button>
+      <span class="sep"></span>
+      <button class="win-btn" id="winMin" aria-label="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button class="win-btn close" id="winClose" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <button id="power" class="power" aria-pressed="false" aria-label="Toggle thrift mode">
+      <span class="power-halo"></span>
+      <span class="power-ring"></span>
+      <span class="power-face">
+        <svg viewBox="0 0 64 64" class="power-icon"><path d="M20.5 17.5a20 20 0 1 0 23 0"/><path d="M32 8v24"/></svg>
+      </span>
+    </button>
+    <div class="status">
+      <div class="status-label" id="statusLabel">THRIFT MODE</div>
+      <div class="status-state" id="statusState">Off</div>
+      <div class="status-sub" id="statusSub">Checking your power plan…</div>
+    </div>
+  </main>
+
+  <footer class="dock">
+    <div class="chip" id="chipPlan" title="Active Windows power plan"><i class="dot"></i><span>—</span></div>
+    <div class="chip" id="chipBattery" hidden><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/></svg><span>—</span></div>
+    <div class="chip" id="chipScene"><svg viewBox="0 0 24 24"><path d="M12 3c2 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 3s1-3 1-6Z"/></svg><span>—</span></div>
+    <button class="chip chip-btn" id="ambientBtn" hidden><svg viewBox="0 0 24 24"><rect x="2" y="4" width="9" height="7" rx="1"/><rect x="13" y="4" width="9" height="7" rx="1"/><path d="M6 15h12M9 19h6"/></svg><span>Show on monitors</span></button>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Settings drawer -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Settings</h2>
+      <button class="icon-btn" id="closeSettings" aria-label="Close settings"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="look" class="active">Look</button>
+      <button data-tab="monitors">Monitors</button>
+      <button data-tab="power">Power</button>
+      <button data-tab="privacy">Privacy</button>
+    </nav>
+
+    <div class="drawer-body">
+      <section data-panel="look" class="panel active">
+        <h3>Animation</h3>
+        <p class="hint">Plays behind the power button. "Still" draws once and then uses no power at all.</p>
+        <div class="scene-grid" id="sceneGrid"></div>
+
+        <h3>Colour</h3>
+        <div class="swatches" id="swatches"></div>
+
+        <h3>Motion</h3>
+        <label class="row"><span>Speed</span><input type="range" id="speed" min="0.25" max="2" step="0.25"><output id="speedOut"></output></label>
+        <div class="row"><span>Frame rate</span>
+          <div class="seg" id="fpsSeg"><button data-v="15">15</button><button data-v="30">30</button><button data-v="60">60</button></div>
+        </div>
+        <label class="row toggle"><span>Calm down while Thrift is on<small>Half speed, half frame rate, dimmer</small></span><input type="checkbox" id="calm"><i></i></label>
+      </section>
+
+      <section data-panel="monitors" class="panel">
+        <h3>Your screens</h3>
+        <p class="hint" id="monHint">Choose how the animation uses your monitors.</p>
+        <div class="seg seg-wide" id="monMode">
+          <button data-v="app">App only</button>
+          <button data-v="each">Each screen</button>
+          <button data-v="span">One scene</button>
+        </div>
+        <p class="hint mode-hint" id="modeHint"></p>
+        <div class="layout" id="layout"></div>
+        <div id="perDisplay" class="per-display"></div>
+        <div id="spanPick" class="row"><span>Scene across all screens</span><select id="spanSelect"></select></div>
+        <label class="row toggle" id="autoRow"><span>Start on all screens when Thrift turns on<small>Click or press any key on a screen to close it</small></span><input type="checkbox" id="autoAmbient"><i></i></label>
+        <button class="btn" id="previewAmbient">Preview on my monitors</button>
+      </section>
+
+      <section data-panel="power" class="panel">
+        <h3>What Thrift mode does</h3>
+        <ul class="facts">
+          <li>Switches Windows to its built-in <b>Power saver</b> plan (CPU, screen and sleep timers tuned for battery).</li>
+          <li>Turning it off puts back the plan you had before.</li>
+          <li>Ember quits completely when you close it. No tray icon, no service, nothing in the background.</li>
+        </ul>
+        <label class="row toggle"><span>Dim my laptop screen too<small>Only works on built-in laptop displays</small></span><input type="checkbox" id="dim"><i></i></label>
+        <label class="row"><span>Brightness while thrifty</span><input type="range" id="dimLevel" min="10" max="90" step="5"><output id="dimOut"></output></label>
+      </section>
+
+      <section data-panel="privacy" class="panel">
+        <h3>Your data</h3>
+        <ul class="facts">
+          <li>Ember has <b>no account, no analytics and no internet access</b>. Nothing ever leaves your PC.</li>
+          <li>The only thing it saves is your settings, plus the power plan to go back to.</li>
+          <li>Stored in <code id="dataPath">…</code></li>
+        </ul>
+        <div class="danger">
+          <div>
+            <b>Delete my data</b>
+            <p>Erases every setting and file Ember has stored, then closes the app.</p>
+          </div>
+          <button class="btn btn-danger" id="deleteData">Delete my data</button>
+        </div>
+        <h3>About</h3>
+        <p class="hint">Ember <span id="version"></span> · MIT licensed · <a href="https://github.com/Gkende/ember-thrift" target="_blank">Source code</a></p>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Delete confirm -->
+  <div class="modal" id="confirm" hidden>
+    <div class="modal-card">
+      <div class="modal-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div>
+      <h3>Delete all of Ember's data?</h3>
+      <p>Your settings and saved state will be erased from this PC and Ember will close. This can't be undone.</p>
+      <label class="check"><input type="checkbox" id="restorePower" checked> Switch my power plan back first</label>
+      <div class="modal-actions">
+        <button class="btn" id="cancelDelete">Keep my data</button>
+        <button class="btn btn-danger" id="confirmDelete">Delete everything</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="animations.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
