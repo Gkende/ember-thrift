@@ -1,7 +1,7 @@
 {
   "name": "ember-thrift",
   "productName": "Ember",
-  "version": "1.1.0",
+  "version": "1.1.2",
   "description": "One big button that puts your Windows PC into power-thrifty mode, with calm ambient animations.",
   "main": "src/main.js",
   "author": "Gkende",
@@ -42,7 +42,11 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "deleteAppDataOnUninstall": true,
-      "shortcutName": "Ember"
+      "shortcutName": "Ember",
+      "installerLanguages": [
+        "en_US"
+      ],
+      "multiLanguageInstaller": false
     },
     "publish": [
       {

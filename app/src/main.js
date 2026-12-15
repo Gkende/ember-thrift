@@ -5,6 +5,7 @@ const { spawn } = require('child_process');
 const power = require('./power');
 
 app.setName('Ember');
+app.commandLine.appendSwitch('lang', 'en-US'); // English everywhere, whatever the Windows language
 // Developer-only: run a test copy with its own data folder, beside an installed Ember.
 if (!app.isPackaged && process.env.EMBER_USERDATA) app.setPath('userData', process.env.EMBER_USERDATA);
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -133,7 +134,7 @@ async function powerStatus() {
   if (!power.isWindows) return { supported: false, on: false, scheme: 'Windows only' };
   const active = await power.getActiveScheme();
   const on = !!active.guid && (active.guid === power.POWER_SAVER || active.guid === settings.state.thriftScheme);
-  return { supported: true, on, scheme: active.name, guid: active.guid };
+  return { supported: true, on, scheme: power.englishName(active.guid, settings.state.thriftScheme), guid: active.guid };
 }
 
 async function setThrift(on) {
@@ -211,7 +212,7 @@ function getUpdater() {
   updater.on('update-not-available', () => send('none'));
   updater.on('download-progress', (p) => send('progress', { percent: Math.round(p.percent) }));
   updater.on('update-downloaded', (i) => send('ready', { version: i.version }));
-  updater.on('error', (e) => send('error', { message: String(e?.message || e).split('\n')[0] }));
+  updater.on('error', (e) => send('error', { message: 'Could not reach the update server. Check your connection and try again.' }));
   return updater;
 }
 async function checkForUpdates() {
@@ -238,7 +239,11 @@ ipcMain.handle('settings:set', (_e, patch) => {
 });
 ipcMain.handle('displays:get', () => displayList());
 ipcMain.handle('power:status', () => powerStatus());
-ipcMain.handle('power:set', (_e, on) => setThrift(!!on));
+// Windows' own error text is in the PC's language, so the app shows its own English message.
+ipcMain.handle('power:set', (_e, on) => setThrift(!!on).catch((e) => {
+  const known = /^(Ember only|Windows could not|Bad power plan)/.test(e.message || '');
+  throw new Error(known ? e.message : "Windows wouldn't switch power plans. Please try again.");
+}));
 ipcMain.handle('ambient:start', () => startAmbient());
 ipcMain.handle('ambient:stop', () => closeAmbient());
 ipcMain.handle('data:delete', (_e, opts) => deleteAllData(opts || {}));

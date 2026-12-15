@@ -17,6 +17,20 @@ function run(cmd, args, timeout = 15000) {
 
 const isWindows = process.platform === 'win32';
 
+// Windows names its plans in the PC's own language. Ember shows English names
+// for the built-in plans (identified by their fixed IDs), whatever the language.
+const ENGLISH_NAMES = {
+  [POWER_SAVER]: 'Power saver',
+  [BALANCED]: 'Balanced',
+  '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c': 'High performance',
+  'e9a42b02-d5df-448d-aa00-03f14749eb61': 'Ultimate performance',
+};
+function englishName(guid, thriftGuid) {
+  if (!guid) return 'Unknown plan';
+  if (guid === thriftGuid) return 'Power saver';
+  return ENGLISH_NAMES[guid] || 'Custom plan';
+}
+
 // powercfg prints in the console code page, which mangles accented plan names
 // (e.g. Hungarian or German), so ask cmd for UTF-8 output first.
 const powercfg = (...args) => run('cmd.exe', ['/d', '/s', '/c', `chcp 65001 >nul & powercfg ${args.join(' ')}`]);
@@ -72,6 +86,6 @@ async function setBrightness(level) {
 }
 
 module.exports = {
-  POWER_SAVER, BALANCED, isWindows,
+  POWER_SAVER, BALANCED, isWindows, englishName,
   listSchemes, getActiveScheme, ensurePowerSaverScheme, setActive, getBrightness, setBrightness,
 };
